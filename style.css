@@ -1,0 +1,459 @@
+/* Top Burguer 08: página de pedidos do cliente.
+   Noite (hamburgueria): letreiro neon amarelo e tubo vermelho sobre preto.
+   Dia (almoço): quadro pintado, amarelo com letras pretas. */
+
+:root {
+  --amarelo: #FFD000;
+  --vermelho: #E0141E;
+  --verde: #2BB463;
+  --display: 'Ultra', 'Rockwell Extra Bold', Georgia, serif;
+  --texto: 'Barlow Semi Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --topo: 60px;
+  --raio: 14px;
+}
+
+body[data-turno="hamburgueria"] {
+  --fundo: #000;
+  --sup: #131210;
+  --sup-2: #1E1C18;
+  --linha: #2E2B25;
+  --tinta: #FBF4DF;
+  --suave: #ADA58F;
+  --destaque: var(--amarelo);
+  --preco: var(--amarelo);
+  --botao-fundo: var(--amarelo);
+  --botao-tinta: #000;
+  --modal: #0E0D0B;
+}
+body[data-turno="restaurante"] {
+  --fundo: var(--amarelo);
+  --sup: #FFF2B0;
+  --sup-2: #FFE680;
+  --linha: rgba(0, 0, 0, .16);
+  --tinta: #000;
+  --suave: #4F4300;
+  --destaque: #000;
+  --preco: #000;
+  --botao-fundo: #000;
+  --botao-tinta: var(--amarelo);
+  --modal: #FFF6C9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--fundo); color: var(--tinta);
+  font-family: var(--texto); font-size: 1.0625rem; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+h1, h2, h3 { margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+body[data-turno="restaurante"] :focus-visible { outline-color: var(--vermelho); }
+
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--botao-fundo); color: var(--botao-tinta); padding: .5rem 1rem; border-radius: 8px; }
+.pular:focus { top: 1rem; }
+
+/* ---------- Faixa de pedido em andamento ---------- */
+.faixa-pedido {
+  display: flex; align-items: center; gap: .6rem; width: 100%;
+  border: 0; cursor: pointer; text-align: left;
+  padding: .6rem clamp(1rem, 4vw, 2rem);
+  background: #0F2A19; color: #D6F5E1; font-size: 1rem;
+}
+body[data-turno="restaurante"] .faixa-pedido { background: #000; color: var(--amarelo); }
+.faixa-ponto { width: .6rem; height: .6rem; border-radius: 50%; background: var(--verde); flex: none; box-shadow: 0 0 0 0 rgba(43, 180, 99, .6); animation: pulso-ponto 2s infinite; }
+@keyframes pulso-ponto { 70% { box-shadow: 0 0 0 8px rgba(43, 180, 99, 0); } 100% { box-shadow: 0 0 0 0 rgba(43, 180, 99, 0); } }
+.faixa-link { margin-left: auto; font-weight: 700; text-decoration: underline; }
+
+/* ---------- Topo ---------- */
+.topo {
+  position: sticky; top: 0; z-index: 30; height: var(--topo);
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+  background: var(--fundo); border-bottom: 1px solid var(--linha);
+}
+.marca { display: flex; align-items: center; gap: .6rem; text-decoration: none; margin-right: auto; font-family: var(--display); font-size: 1.15rem; white-space: nowrap; }
+.marca img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.btn-sacola {
+  display: flex; align-items: center; gap: .45rem; border: 0; cursor: pointer;
+  background: var(--botao-fundo); color: var(--botao-tinta);
+  padding: .5rem .95rem; border-radius: 999px; font-weight: 800;
+}
+.btn-sacola svg { width: 1.2rem; height: 1.2rem; }
+.contador { min-width: 1.4rem; padding: 0 .35rem; border-radius: 999px; text-align: center; background: var(--vermelho); color: #fff; font-size: .9rem; line-height: 1.4rem; font-variant-numeric: tabular-nums; }
+.pulsou { animation: pulso .35s ease-out; }
+@keyframes pulso { 50% { transform: scale(1.08); } }
+
+/* ---------- Capa ---------- */
+.capa { padding: clamp(1.75rem, 5vw, 3rem) 1rem 1.5rem; text-align: center; }
+body[data-turno="hamburgueria"] .capa {
+  background: radial-gradient(60% 70% at 50% 30%, rgba(224, 20, 30, .16), transparent 70%);
+}
+.capa-conteudo { max-width: 40rem; margin: 0 auto; }
+.letreiro h1 { font-family: var(--display); font-weight: 400; line-height: 1; white-space: nowrap; font-size: clamp(1.9rem, 8vw, 3.6rem); }
+body[data-turno="hamburgueria"] .letreiro {
+  display: inline-block; max-width: 100%;
+  padding: .35em .6em .45em; border: 3px solid #5a1013; border-radius: 1.1rem;
+}
+body[data-turno="hamburgueria"] .letreiro h1 { color: #6b5a10; }
+body[data-turno="hamburgueria"] .letreiro.aceso {
+  border-color: var(--vermelho);
+  box-shadow: 0 0 6px var(--vermelho), 0 0 22px rgba(224, 20, 30, .5), inset 0 0 12px rgba(224, 20, 30, .4);
+}
+body[data-turno="hamburgueria"] .letreiro.aceso h1 { color: #fff3a6; text-shadow: 0 0 4px #ffe45c, 0 0 14px var(--amarelo), 0 0 32px rgba(255, 208, 0, .55); }
+/* O único momento animado sem ação do cliente: o letreiro acende ao abrir */
+body[data-turno="hamburgueria"] .letreiro.aceso { animation: acender 1.3s steps(1, end) both; }
+@keyframes acender { 0%, 12%, 22%, 30% { opacity: .15; } 8%, 18%, 26%, 100% { opacity: 1; } }
+body[data-turno="restaurante"] .letreiro { display: inline-block; padding: .25em .5em .3em; border-block: 5px double #000; }
+body[data-turno="restaurante"] .letreiro h1 { font-size: clamp(2.6rem, 11vw, 4.5rem); }
+
+.capa-sub { margin: 1rem auto 0; max-width: 30rem; color: var(--suave); font-size: 1.1rem; text-wrap: balance; }
+body[data-turno="restaurante"] .capa-sub { color: #000; font-weight: 600; }
+.link { background: none; border: 0; padding: 0; cursor: pointer; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--vermelho); }
+
+.estado { display: inline-flex; align-items: center; gap: .45rem; margin: 1rem 0 0; font-weight: 700; }
+.estado::before { content: ''; width: .6rem; height: .6rem; border-radius: 50%; background: var(--vermelho); }
+.estado.aberto::before { background: var(--verde); }
+
+.capa-info {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  max-width: 32rem; margin: 1rem auto 0; border: 1px solid var(--linha); border-radius: 12px; overflow: hidden;
+}
+.capa-info div { padding: .6rem .5rem; border-left: 1px solid var(--linha); }
+.capa-info div:first-child { border-left: 0; }
+.capa-info dt { color: var(--suave); font-size: .875rem; }
+.capa-info dd { margin: 0; font-weight: 700; line-height: 1.2; }
+.link-info { margin-top: .9rem; background: none; border: 0; cursor: pointer; color: var(--suave); text-decoration: underline; text-underline-offset: 3px; font-size: 1rem; }
+body[data-turno="restaurante"] .link-info { color: #000; }
+
+/* ---------- Busca e categorias (fixas ao rolar) ---------- */
+.barra-cardapio {
+  position: sticky; top: var(--topo); z-index: 20;
+  background: var(--fundo); border-bottom: 1px solid var(--linha);
+  padding: .6rem 0 0;
+}
+.busca {
+  display: flex; align-items: center; gap: .5rem;
+  max-width: 74rem; margin: 0 auto; width: calc(100% - 2rem);
+  background: var(--sup); border: 1px solid var(--linha); border-radius: 999px; padding: 0 1rem;
+}
+.busca svg { width: 1.1rem; height: 1.1rem; color: var(--suave); flex: none; }
+.busca input { flex: 1; min-width: 0; height: 2.75rem; border: 0; background: none; outline: none; }
+.busca input::placeholder { color: var(--suave); }
+.busca:focus-within { border-color: var(--destaque); }
+.categorias {
+  display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none;
+  max-width: 74rem; margin: 0 auto; padding: .6rem 1rem .7rem;
+}
+.categorias::-webkit-scrollbar { display: none; }
+.categorias a {
+  flex: none; text-decoration: none; font-weight: 700; white-space: nowrap;
+  padding: .3rem .9rem; border-radius: 999px; border: 1px solid var(--linha); color: var(--suave);
+}
+.categorias a:hover { color: var(--tinta); border-color: var(--tinta); }
+.categorias a.ativa { background: var(--botao-fundo); color: var(--botao-tinta); border-color: var(--botao-fundo); }
+
+/* ---------- Estrutura: cardápio + sacola lateral ---------- */
+.layout { max-width: 74rem; margin: 0 auto; padding: 0 1rem 6rem; }
+.sacola-lateral { display: none; }
+@media (min-width: 1024px) {
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; align-items: start; }
+  .sacola-lateral {
+    display: block; position: sticky; top: calc(var(--topo) + 8rem); margin-top: 1.75rem;
+    max-height: calc(100vh - var(--topo) - 9rem); overflow-y: auto;
+    background: var(--sup); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1.1rem 1.25rem;
+  }
+  .sacola-lateral h2 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; margin-bottom: .5rem; }
+}
+
+/* ---------- Cardápio ---------- */
+.categoria { padding-top: 1.75rem; scroll-margin-top: calc(var(--topo) + 7.5rem); }
+.categoria h2 { font-family: var(--display); font-weight: 400; font-size: clamp(1.45rem, 4vw, 1.9rem); line-height: 1.1; margin-bottom: .9rem; color: var(--destaque); }
+body[data-turno="restaurante"] .categoria h2 { color: var(--vermelho); }
+.categoria ul { list-style: none; margin: 0; padding: 0; }
+.resultado-titulo { font-family: var(--texto) !important; font-weight: 700 !important; font-size: 1.15rem !important; color: var(--tinta) !important; }
+.cardapio-vazio { color: var(--suave); padding: 1rem 0 2rem; }
+.carregando { color: var(--suave); padding: 3rem 0; text-align: center; }
+.falha-carga { max-width: 28rem; margin: 3rem auto; text-align: center; }
+.falha-carga p { margin: .4rem 0; }
+.falha-carga .btn-principal { margin-top: 1rem; }
+
+.mais {
+  display: grid; place-items: center; flex: none;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--botao-fundo); color: var(--botao-tinta);
+}
+.mais svg { width: 1.1rem; height: 1.1rem; }
+
+/* Destaque: vitrine com fotos grandes */
+.estilo-destaque ul { display: grid; gap: .875rem; grid-template-columns: repeat(auto-fill, minmax(min(14rem, 44vw), 1fr)); }
+.card {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; overflow: hidden;
+  text-align: left; cursor: pointer; background: var(--sup); border: 1px solid var(--linha); border-radius: var(--raio);
+}
+.card:hover { border-color: var(--destaque); }
+.card-foto { display: block; aspect-ratio: 1; overflow: hidden; background: var(--sup-2); }
+.card-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.card:hover .card-foto img { transform: scale(1.04); }
+.card-texto { display: flex; flex-direction: column; gap: .25rem; padding: .7rem .8rem .8rem; flex: 1; }
+.card-nome { font-family: var(--display); font-size: 1.3rem; line-height: 1.05; color: var(--destaque); }
+body[data-turno="restaurante"] .card-nome { color: #000; }
+.card-desc { color: var(--suave); font-size: .95rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-rodape { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .4rem; }
+.card-preco { font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.card.sem-foto .card-texto { padding-top: 1rem; }
+
+/* Lista: texto à esquerda, foto à direita */
+.prato {
+  display: flex; align-items: flex-start; gap: 1rem; width: 100%;
+  padding: 1rem 0; text-align: left; cursor: pointer;
+  background: none; border: 0; border-bottom: 1px solid var(--linha);
+}
+.categoria li:last-child .prato { border-bottom: 0; }
+.prato > .mais { margin-top: .2rem; }
+.prato-texto { display: flex; flex-direction: column; gap: .25rem; flex: 1; min-width: 0; }
+.prato-nome { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+.prato-desc { color: var(--suave); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prato-preco { font-weight: 800; color: var(--preco); font-variant-numeric: tabular-nums; margin-top: .15rem; }
+.prato-foto { position: relative; flex: none; width: clamp(6rem, 24vw, 7.5rem); aspect-ratio: 1; }
+.prato-foto img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; background: var(--sup-2); }
+.prato-foto .mais { position: absolute; right: -.35rem; bottom: -.35rem; box-shadow: 0 0 0 3px var(--fundo); }
+.prato:hover .prato-nome { text-decoration: underline; text-underline-offset: 3px; }
+.tamanhos { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
+.tam { border: 1px solid var(--linha); border-radius: 999px; padding: .05rem .6rem; font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tam b { color: var(--preco); margin-right: .2rem; }
+
+/* Grade pequena: bebidas */
+.estilo-compacto ul { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 28vw), 1fr)); }
+.tile { display: flex; flex-direction: column; gap: .15rem; width: 100%; padding: 0; text-align: left; cursor: pointer; background: none; border: 0; }
+.tile-foto { position: relative; display: block; aspect-ratio: 1; border-radius: 12px; background: #fff; border: 1px solid var(--linha); }
+.tile-foto img { width: 100%; height: 100%; object-fit: contain; padding: 10%; }
+.tile-foto .mais { position: absolute; right: .35rem; bottom: .35rem; width: 1.75rem; height: 1.75rem; }
+.tile-foto.vazia { display: grid; place-items: center; background: var(--sup); color: var(--suave); }
+.tile-foto.vazia svg { width: 40%; height: 40%; }
+.tile:hover .tile-foto { border-color: var(--destaque); }
+.tile-nome { font-weight: 600; line-height: 1.2; margin-top: .3rem; }
+.tile-preco { font-weight: 800; color: var(--preco); font-variant-numeric: tabular-nums; }
+
+/* Esgotado */
+.card.esgotado, .prato.esgotado, .tile.esgotado { cursor: not-allowed; }
+.esgotado img { filter: grayscale(1); opacity: .45; }
+.esgotado .card-nome, .esgotado .prato-nome, .esgotado .tile-nome, .esgotado .card-desc, .esgotado .prato-desc { opacity: .55; }
+.esgotado .card-preco, .esgotado .prato-preco, .esgotado .tile-preco { color: var(--vermelho); }
+.card.esgotado:hover { border-color: var(--linha); }
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  display: flex; gap: 1.5rem; align-items: center; justify-content: center; flex-wrap: wrap;
+  padding: 2.5rem 1.5rem 7rem; border-top: 1px solid var(--linha); color: var(--suave);
+}
+.rodape img { width: 96px; height: 96px; border-radius: 12px; }
+.rodape p { margin: .2rem 0; }
+.rodape strong { color: var(--tinta); }
+.rodape a { margin-right: 1rem; }
+
+/* ---------- Barra da sacola (celular) ---------- */
+.barra-sacola {
+  position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 25;
+  display: flex; align-items: center; gap: .75rem;
+  border: 0; cursor: pointer; padding: .9rem 1.2rem; border-radius: 14px;
+  background: var(--botao-fundo); color: var(--botao-tinta); font-weight: 800; font-size: 1.1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.barra-sacola span:nth-child(2) { flex: 1; text-align: left; }
+.barra-qtd { min-width: 1.7rem; height: 1.7rem; border-radius: 8px; display: grid; place-items: center; background: rgba(0, 0, 0, .14); font-variant-numeric: tabular-nums; }
+body[data-turno="restaurante"] .barra-qtd { background: rgba(255, 208, 0, .18); }
+@media (min-width: 1024px) { .barra-sacola { display: none !important; } }
+
+/* ---------- Botões ---------- */
+.btn-principal, .btn-secundario {
+  display: inline-flex; justify-content: center; align-items: center; text-align: center;
+  border-radius: 12px; padding: .85rem 1.25rem; font-weight: 800; font-size: 1.05rem; cursor: pointer; text-decoration: none;
+}
+.btn-principal { border: 0; background: var(--botao-fundo); color: var(--botao-tinta); }
+.btn-principal:disabled { opacity: .45; cursor: not-allowed; }
+.btn-secundario { border: 1px solid var(--linha); background: var(--sup); color: var(--tinta); }
+.largo { width: 100%; }
+
+/* ---------- Sacola ---------- */
+.sacola-vazia { color: var(--suave); padding: .5rem 0 1rem; }
+.sacola-vazia p { margin: .2rem 0; }
+.lista-sacola { list-style: none; margin: 0 0 .75rem; padding: 0; }
+.lista-sacola li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; padding: .8rem 0; border-bottom: 1px solid var(--linha); }
+.ls-info { display: flex; flex-direction: column; }
+.ls-info strong { font-weight: 700; }
+.ls-info span { color: var(--suave); font-size: .925rem; line-height: 1.3; }
+.ls-obs { font-style: italic; }
+.ls-preco { font-weight: 700; font-variant-numeric: tabular-nums; }
+.qtd { display: inline-flex; align-items: center; border: 1px solid var(--linha); border-radius: 999px; background: var(--sup); }
+.qtd button { width: 2.6rem; height: 2.6rem; border: 0; background: none; cursor: pointer; font-size: 1.3rem; font-weight: 700; display: grid; place-items: center; }
+.qtd output { min-width: 1.5rem; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qtd.pequena { justify-self: start; }
+.qtd.pequena button { width: 2.1rem; height: 2.1rem; font-size: 1.1rem; }
+.qtd svg { width: 1rem; height: 1rem; }
+.totais { margin: .5rem 0 1rem; }
+.totais div { display: flex; justify-content: space-between; padding: .2rem 0; font-variant-numeric: tabular-nums; }
+.totais .nota { color: var(--suave); font-size: .95rem; }
+.totais .total { font-weight: 800; font-size: 1.2rem; border-top: 1px solid var(--linha); margin-top: .35rem; padding-top: .55rem; }
+
+/* ---------- Diálogos ---------- */
+dialog { color: var(--tinta); background: var(--modal); border: 1px solid var(--linha); padding: 0; }
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.fechar { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--linha); background: var(--sup); cursor: pointer; font-size: 1.4rem; line-height: 1; }
+
+/* Janela do item */
+.modal { width: min(32rem, calc(100% - 2rem)); max-height: min(92dvh, 56rem); border-radius: 16px; overflow: hidden; }
+.modal form { display: flex; flex-direction: column; max-height: min(92dvh, 56rem); }
+.modal-corpo { padding: 1.5rem; position: relative; overflow-y: auto; min-height: 0; flex: 1; overscroll-behavior: contain; }
+.modal-corpo > .fechar { position: absolute; top: 1rem; right: 1rem; z-index: 1; background: rgba(0, 0, 0, .55); color: #fff; border-color: rgba(255, 255, 255, .5); }
+.item-foto { width: calc(100% + 3rem); max-width: none; margin: -1.5rem -1.5rem 1.1rem; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 60%; }
+.modal h2 { font-family: var(--display); font-weight: 400; font-size: 1.8rem; line-height: 1.1; margin: 0 3rem .4rem 0; }
+.modal:has(.item-foto:not([hidden])) h2 { margin-right: 0; }
+.item-desc { margin: 0 0 .5rem; color: var(--suave); }
+.item-preco-base { font-weight: 800; font-size: 1.2rem; color: var(--preco); margin: 0 0 1.25rem; font-variant-numeric: tabular-nums; }
+.grupo { border: 0; padding: 0; margin: 0 0 1.4rem; }
+.grupo legend { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; width: 100%; padding: .6rem .75rem; margin-bottom: .25rem; background: var(--sup-2); border-radius: 10px; }
+.grupo-nome { font-weight: 800; font-size: 1.1rem; }
+.grupo-regra { color: var(--suave); font-size: .95rem; }
+.obrigatorio { margin-left: auto; align-self: center; background: var(--vermelho); color: #fff; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 4px; }
+.grupo:has(input:checked) .obrigatorio { background: #1C7A43; }
+.opcao { display: flex; align-items: center; gap: .65rem; padding: .7rem .75rem; border-bottom: 1px solid var(--linha); cursor: pointer; }
+.opcao:last-child { border-bottom: 0; }
+.opcao input { width: 1.2rem; height: 1.2rem; accent-color: var(--amarelo); flex: none; }
+body[data-turno="restaurante"] .opcao input { accent-color: #000; }
+.opcao-preco { margin-left: auto; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.opcao:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.item-rodape { display: flex; gap: .75rem; align-items: center; padding: .8rem 1.25rem calc(.8rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); background: var(--modal); }
+.item-rodape .btn-principal { flex: 1; white-space: nowrap; padding-inline: 1rem; }
+
+/* Gavetas: lateral no computador, de baixo para cima no celular */
+.gaveta { margin: 0 0 0 auto; width: min(26rem, 100%); height: 100dvh; max-height: 100dvh; border-width: 0 0 0 1px; }
+.gaveta.larga { width: min(34rem, 100%); }
+.gaveta[open] { display: flex; flex-direction: column; animation: entrar-lado .25s ease-out; }
+@keyframes entrar-lado { from { transform: translateX(100%); } }
+.gaveta-topo { display: flex; align-items: center; gap: .75rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--linha); }
+.gaveta-topo h2 { flex: 1; font-family: var(--display); font-weight: 400; font-size: 1.35rem; }
+.voltar { border: 0; background: none; cursor: pointer; font-weight: 700; text-decoration: underline; padding: .25rem; }
+.gaveta-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 1.1rem 1.25rem; overscroll-behavior: contain; }
+.gaveta-acao { position: sticky; bottom: -1.1rem; margin: 0 -1.25rem -1.1rem; padding: .8rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); background: var(--modal); border-top: 1px solid var(--linha); }
+@media (max-width: 639px) {
+  .modal, .gaveta, .gaveta.larga {
+    margin: auto 0 0; width: 100%; max-width: 100%; height: auto; max-height: 94dvh;
+    border-radius: 18px 18px 0 0; border-width: 1px 0 0;
+  }
+  .modal form { max-height: 94dvh; }
+  .modal[open], .gaveta[open] { animation: entrar-baixo .25s ease-out; }
+  @keyframes entrar-baixo { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gaveta[open], .modal[open], .letreiro.aceso, .pulsou, .faixa-ponto { animation: none !important; }
+  .card-foto img { transition: none; }
+}
+
+/* ---------- Finalizar pedido ---------- */
+.passo { margin-bottom: 1.5rem; }
+.passo h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: .6rem; }
+.campo { display: block; margin-bottom: .75rem; }
+.campo > span { display: block; font-weight: 600; font-size: .95rem; margin-bottom: .25rem; }
+.campo input, .campo select, .campo textarea {
+  width: 100%; padding: .65rem .8rem; border: 1px solid var(--linha); border-radius: 10px; background: var(--sup);
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--destaque); box-shadow: 0 0 0 3px rgba(255, 208, 0, .25); }
+.campo textarea { resize: vertical; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .75rem; }
+.dupla.curta { grid-template-columns: 1fr 1.6fr; }
+@media (max-width: 420px) { .dupla:not(.curta) { grid-template-columns: 1fr; } }
+
+.escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .9rem; }
+.escolhas.tres { grid-template-columns: repeat(3, 1fr); }
+.escolha { position: relative; cursor: pointer; }
+.escolha input { position: absolute; opacity: 0; pointer-events: none; }
+.escolha > span { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: .7rem .8rem; border: 2px solid var(--linha); border-radius: 12px; background: var(--sup); }
+.escolha small { color: var(--suave); font-size: .875rem; line-height: 1.25; }
+.escolha:has(input:checked) > span { border-color: var(--destaque); background: var(--sup-2); }
+.escolha:has(input:focus-visible) > span { outline: 3px solid var(--destaque); outline-offset: 2px; }
+/* Troco e Pix */
+.bloco-pag { margin-top: .25rem; }
+.pergunta { font-weight: 700; margin: .25rem 0 .5rem; }
+.troco-info { display: block; margin-top: .35rem; color: var(--suave); font-size: .95rem; }
+.troco-info.ruim { color: #FF6B6B; font-weight: 600; }
+body[data-turno="restaurante"] .troco-info.ruim { color: var(--vermelho); }
+.pix-box { background: var(--sup); border: 1px solid var(--linha); border-radius: 12px; padding: .9rem 1rem; }
+.pix-box p { margin: 0 0 .35rem; }
+.pix-rotulo { color: var(--suave); font-size: .9rem; }
+.pix-chave { font-weight: 800; font-size: 1.2rem; word-break: break-all; }
+.pix-nome { color: var(--suave); }
+.pix-box .btn-secundario { margin: .4rem 0 .6rem; }
+.pix-box .nota { font-size: .95rem; margin: 0; }
+.pix-pagar { background: var(--sup); border: 2px solid var(--destaque); border-radius: 14px; padding: 1rem 1.1rem; margin: 0 0 1.25rem; }
+.pix-pagar h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: .4rem; }
+.pix-passos { margin: 0 0 .8rem; padding-left: 1.2rem; color: var(--suave); }
+.pix-passos li { margin: .15rem 0; }
+.pix-codigo { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; word-break: break-all; resize: none; }
+.pix-alternativa { margin: .75rem 0 .25rem; color: var(--suave); font-size: .95rem; word-break: break-word; }
+.pix-alternativa strong { color: var(--tinta); }
+.pix-pagar .btn-secundario { margin-top: .5rem; }
+
+.retirada-info { background: var(--sup); border: 1px solid var(--linha); border-radius: 12px; padding: .75rem .9rem; margin: 0; }
+.resumo-pedido { background: var(--sup); border: 1px solid var(--linha); border-radius: 12px; padding: .9rem 1rem .25rem; }
+.resumo-itens { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.resumo-itens li { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; font-variant-numeric: tabular-nums; }
+.erro { background: var(--vermelho); color: #fff; font-weight: 600; padding: .7rem .9rem; border-radius: 10px; }
+
+/* ---------- Acompanhar pedido ---------- */
+.acompanhar { display: block; }
+.conf-numero { font-family: var(--display); font-size: 2.1rem; line-height: 1; margin: .5rem 0 .4rem; color: var(--destaque); }
+body[data-turno="restaurante"] .conf-numero { color: var(--vermelho); }
+.conf-sub { color: var(--suave); margin: 0 0 1.25rem; }
+.linha-tempo { list-style: none; margin: 0 0 1.25rem; padding: 0; }
+.linha-tempo li { position: relative; padding: 0 0 1.25rem 2.25rem; color: var(--suave); }
+.linha-tempo li::before { content: ''; position: absolute; left: 0; top: .15rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--linha); background: var(--fundo); z-index: 1; }
+.linha-tempo li::after { content: ''; position: absolute; left: .5rem; top: 1.3rem; bottom: 0; width: 2px; background: var(--linha); }
+.linha-tempo li:last-child::after { display: none; }
+.linha-tempo li strong { display: block; font-size: 1.1rem; }
+.linha-tempo li.feito { color: var(--tinta); }
+.linha-tempo li.feito::before { background: var(--verde); border-color: var(--verde); }
+.linha-tempo li.feito::after { background: var(--verde); }
+.linha-tempo li.agora { color: var(--tinta); }
+.linha-tempo li.agora::before { background: var(--amarelo); border-color: var(--amarelo); box-shadow: 0 0 0 4px rgba(255, 208, 0, .25); }
+body[data-turno="restaurante"] .linha-tempo li.agora::before { background: #000; border-color: #000; box-shadow: none; }
+.linha-tempo li.agora span { display: block; color: var(--suave); }
+.previsao { background: var(--sup); border: 1px solid var(--linha); border-radius: 12px; padding: .7rem .9rem; }
+.cancelado { background: var(--vermelho); color: #fff; padding: .8rem 1rem; border-radius: 12px; font-weight: 600; }
+.acompanhar .btn-secundario, .acompanhar .btn-principal { margin-top: .6rem; }
+
+/* ---------- Informações da loja ---------- */
+.info-bloco { padding: .25rem 0 1rem; border-bottom: 1px solid var(--linha); margin-bottom: 1rem; }
+.info-bloco:last-child { border-bottom: 0; }
+.info-bloco h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: .4rem; }
+.info-bloco p { margin: .3rem 0; }
+.info-lista { list-style: none; margin: 0; padding: 0; }
+.info-lista li { display: flex; justify-content: space-between; padding: .3rem 0; border-bottom: 1px dashed var(--linha); font-variant-numeric: tabular-nums; }
+.nota { color: var(--suave); }
+
+/* ---------- Aviso rápido ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 60;
+  transform: translate(-50%, 1rem); opacity: 0; visibility: hidden; transition: opacity .2s, transform .2s, visibility .2s;
+  background: var(--tinta); color: var(--fundo); font-weight: 700;
+  padding: .65rem 1.1rem; border-radius: 999px; max-width: calc(100% - 2rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.toast.visivel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (min-width: 1024px) { .toast { bottom: 2rem; } }
+
+/* ---------- Celular ---------- */
+@media (max-width: 639px) {
+  .marca span { display: none; }
+  .marca { margin-right: auto; }
+  .capa-info dt { font-size: .8rem; }
+  .capa-info dd { font-size: .95rem; }
+  .card-nome { font-size: 1.1rem; }
+  .card-desc { font-size: .9rem; }
+  .card-texto { padding: .6rem .65rem .7rem; }
+}
