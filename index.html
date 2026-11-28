@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Top Burguer 08 | Peça pelo link</title>
+  <meta name="description" content="Hamburgueria à noite e almoço de dia em Piabetá, Magé. Peça para entregar ou retirar.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="assets/logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Ultra&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-turno="hamburgueria">
+  <a class="pular" href="#cardapio">Pular para o cardápio</a>
+
+  <!-- Pedido em andamento: aparece depois que o cliente envia um pedido -->
+  <button type="button" class="faixa-pedido" id="faixaPedido" hidden></button>
+
+  <header class="topo">
+    <a class="marca" href="#" aria-label="Top Burguer 08, início">
+      <img src="assets/logo.jpeg" alt="" width="40" height="40">
+      <span>Top Burguer 08</span>
+    </a>
+    <button type="button" class="btn-sacola" id="abrirSacola" aria-label="Abrir sacola">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z M9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span id="topoSacola">Sacola</span>
+      <span class="contador" id="qtdSacola" hidden>0</span>
+    </button>
+  </header>
+
+  <section class="capa" id="capa" aria-label="Sobre a loja"></section>
+
+  <div class="barra-cardapio" id="barraCardapio">
+    <label class="busca">
+      <span class="sr">Buscar no cardápio</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="busca" placeholder="Buscar lanche, ingrediente..." autocomplete="off">
+    </label>
+    <nav class="categorias" id="categorias" aria-label="Categorias"></nav>
+  </div>
+
+  <div class="layout">
+    <main class="cardapio" id="cardapio" tabindex="-1"><p class="carregando" role="status">Carregando o cardápio...</p></main>
+    <aside class="sacola-lateral" aria-labelledby="h-sacola-lateral">
+      <h2 id="h-sacola-lateral">Sua sacola</h2>
+      <div data-sacola></div>
+    </aside>
+  </div>
+
+  <footer class="rodape">
+    <img src="assets/logo.jpeg" alt="Top Burguer 08, hamburgueria e restaurante" width="96" height="96">
+    <div>
+      <p><strong>Hamburgueria</strong> <span data-horario="hamburgueria"></span></p>
+      <p><strong>Almoço</strong> <span data-horario="restaurante"></span></p>
+      <p data-endereco></p>
+      <p>
+        <a href="https://instagram.com/topburguer_08" target="_blank" rel="noopener">Instagram @topburguer_08</a>
+        <a data-whats target="_blank" rel="noopener">WhatsApp (21) 99736-8252</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Barra fixa no celular -->
+  <button type="button" class="barra-sacola" id="barraSacola" hidden>
+    <span class="barra-qtd" id="barraQtd"></span>
+    <span>Ver sacola</span>
+    <span id="barraTotal"></span>
+  </button>
+
+  <!-- Item -->
+  <dialog class="modal" id="dlgItem" aria-labelledby="itemNome">
+    <form method="dialog" id="formItem">
+      <div class="modal-corpo">
+        <button class="fechar" value="cancelar" aria-label="Fechar" formnovalidate>×</button>
+        <img class="item-foto" id="itemFoto" alt="" hidden>
+        <h2 id="itemNome"></h2>
+        <p class="item-desc" id="itemDesc"></p>
+        <p class="item-preco-base" id="itemPrecoBase"></p>
+        <div id="itemOpcoes"></div>
+        <label class="campo">
+          <span>Alguma observação?</span>
+          <textarea name="obs" rows="2" maxlength="140" placeholder="Ex.: sem cebola, cortar ao meio"></textarea>
+        </label>
+      </div>
+      <div class="item-rodape">
+        <div class="qtd" role="group" aria-label="Quantidade">
+          <button type="button" data-qtd="-1" aria-label="Diminuir">−</button>
+          <output id="itemQtd">1</output>
+          <button type="button" data-qtd="1" aria-label="Aumentar">+</button>
+        </div>
+        <button type="submit" class="btn-principal" value="adicionar" id="btnAdicionar">Adicionar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Sacola (celular) -->
+  <dialog class="gaveta" id="dlgSacola" aria-labelledby="sacolaTitulo">
+    <div class="gaveta-topo">
+      <h2 id="sacolaTitulo">Sua sacola</h2>
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <div class="gaveta-corpo" data-sacola></div>
+  </dialog>
+
+  <!-- Finalizar e acompanhar pedido -->
+  <dialog class="gaveta larga" id="dlgPedido" aria-labelledby="pedidoTitulo">
+    <div class="gaveta-topo">
+      <button type="button" class="voltar" id="btnVoltar">Voltar</button>
+      <h2 id="pedidoTitulo">Finalizar pedido</h2>
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+    </div>
+
+    <form class="gaveta-corpo etapa" data-etapa="dados" id="formPedido" novalidate>
+      <section class="passo">
+        <h3>Seus dados</h3>
+        <div class="dupla">
+          <label class="campo"><span>Nome</span><input name="nome" autocomplete="name" required></label>
+          <label class="campo"><span>WhatsApp</span><input name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(21) 9 0000-0000" required></label>
+        </div>
+      </section>
+
+      <section class="passo">
+        <h3>Como você quer receber?</h3>
+        <div class="escolhas" role="radiogroup" aria-label="Como você quer receber">
+          <label class="escolha"><input type="radio" name="tipo" value="entrega" checked><span><strong>Entrega</strong><small id="tempoEntrega"></small></span></label>
+          <label class="escolha"><input type="radio" name="tipo" value="retirada"><span><strong>Retirar na loja</strong><small>Sem taxa de entrega</small></span></label>
+        </div>
+        <div id="camposEndereco">
+          <label class="campo"><span>Rua</span><input name="rua" autocomplete="address-line1" required></label>
+          <div class="dupla curta">
+            <label class="campo"><span>Número</span><input name="numero" inputmode="numeric" required></label>
+            <label class="campo"><span>Complemento</span><input name="complemento" placeholder="Casa, apto, bloco"></label>
+          </div>
+          <label class="campo"><span>Bairro</span><select name="bairro" id="selBairro" required></select></label>
+          <label class="campo"><span>Ponto de referência</span><input name="referencia" placeholder="Ajuda o entregador a achar"></label>
+        </div>
+        <p class="retirada-info" id="retiradaInfo" hidden></p>
+      </section>
+
+      <section class="passo" id="passoPagamento">
+        <h3>Forma de pagamento</h3>
+        <div class="escolhas tres" role="radiogroup" aria-label="Forma de pagamento" id="opcoesPagamento">
+          <label class="escolha" data-forma="dinheiro"><input type="radio" name="pagamento" value="dinheiro"><span><strong>Dinheiro</strong><small id="quandoDinheiro">Na entrega</small></span></label>
+          <label class="escolha" data-forma="cartao"><input type="radio" name="pagamento" value="cartao"><span><strong>Cartão</strong><small>Débito ou crédito</small></span></label>
+          <label class="escolha" data-forma="pix"><input type="radio" name="pagamento" value="pix"><span><strong>Pix</strong><small>Chave abaixo</small></span></label>
+        </div>
+
+        <div class="bloco-pag" id="blocoTroco" hidden>
+          <p class="pergunta" id="perguntaTroco">Precisa de troco?</p>
+          <div class="escolhas" role="radiogroup" aria-labelledby="perguntaTroco">
+            <label class="escolha"><input type="radio" name="precisaTroco" value="nao"><span><strong>Não</strong><small>Vou pagar o valor certo</small></span></label>
+            <label class="escolha"><input type="radio" name="precisaTroco" value="sim"><span><strong>Sim</strong><small>Preciso de troco</small></span></label>
+          </div>
+          <label class="campo" id="campoTroco" hidden>
+            <span>Troco para quanto?</span>
+            <input name="trocoPara" inputmode="decimal" placeholder="Ex.: 100">
+            <small class="troco-info" id="trocoInfo" aria-live="polite"></small>
+          </label>
+        </div>
+
+        <div class="bloco-pag pix-box" id="blocoPix" hidden></div>
+      </section>
+
+      <section class="passo">
+        <h3>Observação para a cozinha</h3>
+        <label class="campo"><span class="sr">Observação</span><textarea name="obs" rows="2" maxlength="200" placeholder="Opcional"></textarea></label>
+      </section>
+
+      <section class="passo resumo-pedido">
+        <h3>Resumo</h3>
+        <ul class="resumo-itens" id="resumoItens"></ul>
+        <div class="totais" id="totaisCheckout"></div>
+      </section>
+
+      <p class="erro" id="erroPedido" role="alert" hidden></p>
+      <div class="gaveta-acao">
+        <button type="submit" class="btn-principal largo" id="btnEnviar">Enviar pedido</button>
+      </div>
+    </form>
+
+    <section class="gaveta-corpo etapa acompanhar" data-etapa="acompanhar" hidden aria-live="polite">
+      <div id="acompanhamento"></div>
+    </section>
+  </dialog>
+
+  <!-- Informações da loja -->
+  <dialog class="gaveta" id="dlgInfo" aria-labelledby="infoTitulo">
+    <div class="gaveta-topo">
+      <h2 id="infoTitulo">Informações da loja</h2>
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <div class="gaveta-corpo" id="infoCorpo"></div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
+          integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/iniciar-cliente.js"></script>
+</body>
+</html>

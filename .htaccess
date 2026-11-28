@@ -1,0 +1,23 @@
+# Top Burguer 08: configuração para a hospedagem (Hostinger)
+
+# Sempre com cadeado (https)
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Não lista o conteúdo das pastas
+Options -Indexes
+
+<IfModule mod_headers.c>
+  # Páginas, scripts e estilos: o navegador sempre confere se há versão nova
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Fotos: podem ficar guardadas por 7 dias
+  <FilesMatch "\.(jpg|jpeg|png|webp)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel | Top Burguer 08</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/painel.css">
+</head>
+<body>
+  <!-- Entrada: só administradores -->
+  <section class="entrada" id="entrada" aria-labelledby="h-entrada">
+    <form class="entrada-caixa" id="formEntrar" novalidate>
+      <img src="assets/logo.jpeg" alt="" width="72" height="72">
+      <h1 id="h-entrada">Painel da Top Burguer 08</h1>
+      <p class="entrada-sub" id="entradaSub">Entre com o e-mail e a senha de administrador.</p>
+      <div id="camposEntrar">
+        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" required></label>
+        <label class="campo"><span>Senha</span><input name="senha" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="p-btn principal largo" id="btnEntrar">Entrar</button>
+      </div>
+      <p class="erro" id="erroEntrar" role="alert" hidden></p>
+      <button type="button" class="p-btn largo" id="btnSairEntrada" hidden>Entrar com outro usuário</button>
+    </form>
+  </section>
+
+  <div class="app" hidden>
+    <aside class="lateral">
+      <div class="lateral-marca">
+        <img src="assets/logo.jpeg" alt="" width="36" height="36">
+        <span>Top Burguer 08</span>
+      </div>
+
+      <nav class="menu" aria-label="Seções do painel">
+        <button type="button" data-aba="inicio">Início</button>
+        <button type="button" data-aba="pedidos">Pedidos <span class="contagem" id="badgeNovos" hidden></span></button>
+        <button type="button" data-aba="cardapio">Cardápio</button>
+        <button type="button" data-aba="opcoes">Opções dos itens</button>
+        <button type="button" data-aba="funcionamento">Horários e pagamento</button>
+        <button type="button" data-aba="resumo">Relatórios</button>
+      </nav>
+
+      <div class="lateral-rodape">
+        <button type="button" class="estado-loja" id="estadoLoja" data-ir="inicio"></button>
+        <a href="index.html" target="_blank" rel="noopener">Ver a página do cliente</a>
+        <button type="button" class="sair" id="btnSair" hidden>Sair do painel</button>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <!-- ===== Início ===== -->
+      <section class="aba" id="aba-inicio" aria-labelledby="h-inicio">
+        <header class="pagina-topo">
+          <h1 id="h-inicio">Início</h1>
+          <p class="pagina-data" id="dataHoje"></p>
+        </header>
+
+        <section class="loja" aria-labelledby="h-loja">
+          <div>
+            <h2 id="h-loja" class="sr">Funcionamento da loja</h2>
+            <p class="loja-estado" id="modoTitulo"></p>
+            <p class="loja-detalhe" id="modoStatus" aria-live="polite"></p>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Funcionamento da loja" id="segModo">
+            <button type="button" role="radio" data-modo="automatico">Automático</button>
+            <button type="button" role="radio" data-modo="restaurante">Restaurante</button>
+            <button type="button" role="radio" data-modo="hamburgueria">Hamburgueria</button>
+            <button type="button" role="radio" data-modo="fechado">Fechado</button>
+          </div>
+        </section>
+
+        <dl class="numeros" id="numerosHoje"></dl>
+
+        <div class="painel-grade">
+          <section class="bloco-dash" aria-labelledby="h-hora">
+            <h2 id="h-hora">Pedidos por hora, hoje</h2>
+            <div id="graficoHora"></div>
+          </section>
+          <section class="bloco-dash" aria-labelledby="h-andamento">
+            <div class="bloco-topo">
+              <h2 id="h-andamento">Em andamento</h2>
+              <button type="button" class="link" data-ir="pedidos">Ver pedidos</button>
+            </div>
+            <div id="listaAndamento"></div>
+          </section>
+          <section class="bloco-dash" aria-labelledby="h-top">
+            <h2 id="h-top">Mais vendidos hoje</h2>
+            <div id="maisVendidos"></div>
+          </section>
+          <section class="bloco-dash" aria-labelledby="h-esgotados">
+            <div class="bloco-topo">
+              <h2 id="h-esgotados">Fora do cardápio agora</h2>
+              <button type="button" class="link" data-ir="cardapio">Ver cardápio</button>
+            </div>
+            <div id="listaEsgotados"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ===== Pedidos ===== -->
+      <section class="aba" id="aba-pedidos" aria-labelledby="h-pedidos" hidden>
+        <header class="pagina-topo">
+          <h1 id="h-pedidos">Pedidos</h1>
+          <div class="acoes">
+            <label class="interruptor">
+              <input type="checkbox" id="autoImprimir">
+              <span>Imprimir novos automaticamente</span>
+            </label>
+            <button type="button" id="btnSom" class="p-btn">Ativar som de aviso</button>
+          </div>
+        </header>
+        <div class="colunas">
+          <section aria-labelledby="h-novo"><h2 id="h-novo">Novos <span data-conta="novo"></span></h2><div class="fila" data-status="novo"></div></section>
+          <section aria-labelledby="h-preparo"><h2 id="h-preparo">Em preparo <span data-conta="preparo"></span></h2><div class="fila" data-status="preparo"></div></section>
+          <section aria-labelledby="h-pronto"><h2 id="h-pronto">Pronto ou saiu <span data-conta="pronto"></span></h2><div class="fila" data-status="pronto"></div></section>
+        </div>
+        <details class="p-encerrados">
+          <summary>Concluídos hoje <span data-conta="concluido"></span></summary>
+          <div class="fila grade" data-status="concluido"></div>
+        </details>
+        <details class="p-encerrados">
+          <summary>Cancelados hoje <span data-conta="cancelado"></span></summary>
+          <div class="fila grade" data-status="cancelado"></div>
+        </details>
+      </section>
+
+      <!-- ===== Cardápio ===== -->
+      <section class="aba" id="aba-cardapio" aria-labelledby="h-cardapio" hidden>
+        <header class="pagina-topo">
+          <h1 id="h-cardapio">Cardápio</h1>
+          <div class="acoes">
+            <div class="seg" role="radiogroup" aria-label="Cardápio que você está editando" id="segTurnoCardapio">
+              <button type="button" role="radio" data-turno="restaurante">Restaurante</button>
+              <button type="button" role="radio" data-turno="hamburgueria">Hamburgueria</button>
+            </div>
+            <button type="button" class="p-btn principal" id="btnNovaCategoria">Nova categoria</button>
+          </div>
+        </header>
+        <div class="cardapio-editor" id="editorCardapio"></div>
+      </section>
+
+      <!-- ===== Opções dos itens ===== -->
+      <section class="aba" id="aba-opcoes" aria-labelledby="h-opcoes" hidden>
+        <header class="pagina-topo">
+          <h1 id="h-opcoes">Opções dos itens</h1>
+          <div class="acoes">
+            <button type="button" class="p-btn principal" id="btnNovoGrupo">Novo grupo</button>
+          </div>
+        </header>
+        <div id="editorGrupos"></div>
+      </section>
+
+      <!-- ===== Horários e entrega ===== -->
+      <section class="aba" id="aba-funcionamento" aria-labelledby="h-func" hidden>
+        <header class="pagina-topo">
+          <h1 id="h-func">Horários, entrega e pagamento</h1>
+        </header>
+        <form class="folha" id="formConfig" novalidate>
+          <div class="turnos-config" id="turnosConfig"></div>
+
+          <fieldset class="bloco">
+            <legend>Entrega e contato</legend>
+            <div class="linha-campos">
+              <label class="campo"><span>Pedido mínimo (R$)</span><input name="pedidoMinimo" inputmode="decimal"></label>
+              <label class="campo"><span>WhatsApp da loja</span><input name="whatsapp" inputmode="tel"></label>
+            </div>
+            <h3>Bairros atendidos e taxa de entrega</h3>
+            <div class="bairros" id="listaBairros"></div>
+            <button type="button" class="p-btn" id="btnNovoBairro">Adicionar bairro</button>
+          </fieldset>
+
+          <fieldset class="bloco" id="blocoPagamento">
+            <legend>Formas de pagamento</legend>
+            <p class="dica">Marque o que a loja aceita. Só as formas marcadas aparecem para o cliente.</p>
+            <div class="dias formas">
+              <label><input type="checkbox" name="aceitaDinheiro"> Dinheiro</label>
+              <label><input type="checkbox" name="aceitaCartao"> Cartão</label>
+              <label><input type="checkbox" name="aceitaPix"> Pix</label>
+            </div>
+            <div id="camposPix">
+              <h3>Chave Pix que aparece para o cliente</h3>
+              <div class="linha-campos">
+                <label class="campo"><span>Tipo da chave</span>
+                  <select name="pixTipo">
+                    <option value="celular">Celular</option>
+                    <option value="cpf">CPF</option>
+                    <option value="cnpj">CNPJ</option>
+                    <option value="email">E-mail</option>
+                    <option value="aleatoria">Chave aleatória</option>
+                  </select>
+                </label>
+                <label class="campo"><span>Chave Pix</span><input name="pixChave" autocomplete="off" placeholder="Ex.: (21) 99736-8252"></label>
+              </div>
+              <div class="linha-campos">
+                <label class="campo"><span>Nome de quem recebe</span><input name="pixNome" maxlength="25" placeholder="Como aparece no banco"></label>
+                <label class="campo"><span>Cidade</span><input name="pixCidade" maxlength="15" placeholder="Ex.: Magé"></label>
+              </div>
+              <p class="dica">O cliente vê a chave ao escolher Pix e, depois de enviar o pedido, recebe o Pix Copia e Cola com o valor exato. Confira a chave com cuidado: o dinheiro vai para ela.</p>
+              <div class="pix-previa" id="pixPrevia" aria-live="polite"></div>
+            </div>
+          </fieldset>
+
+          <div class="rodape-form">
+            <p class="aviso-salvo" id="configSalva" role="status"></p>
+            <button type="submit" class="p-btn principal">Salvar alterações</button>
+          </div>
+
+          <fieldset class="bloco perigo">
+            <legend>Recomeçar</legend>
+            <p>Volta o cardápio, as opções, os horários e os bairros para os dados iniciais. Os pedidos não são apagados.</p>
+            <button type="button" class="p-btn perigo" id="btnRestaurar">Restaurar dados iniciais</button>
+          </fieldset>
+        </form>
+      </section>
+
+      <!-- ===== Relatórios ===== -->
+      <section class="aba" id="aba-resumo" aria-labelledby="h-resumo" hidden>
+        <header class="pagina-topo">
+          <h1 id="h-resumo">Relatórios</h1>
+          <div class="acoes">
+            <label class="campo-inline">Dia <input type="date" id="dataResumo"></label>
+          </div>
+        </header>
+        <div id="resumo"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Editor de item -->
+  <dialog class="p-modal" id="dlgItem" aria-labelledby="dlgItemTitulo">
+    <form id="formItem" novalidate>
+      <header class="p-modal-topo">
+        <h2 id="dlgItemTitulo">Editar item</h2>
+        <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+      </header>
+
+      <div class="p-modal-corpo">
+        <div class="item-grade">
+          <div class="item-foto-bloco">
+            <div class="item-foto-preview" id="fotoPreview"><span>Sem foto</span></div>
+            <div class="item-foto-acoes">
+              <label class="p-btn">Enviar foto<input type="file" accept="image/*" id="inpFoto" hidden></label>
+              <button type="button" class="p-btn" id="btnGaleria" aria-expanded="false">Escolher das fotos da loja</button>
+              <button type="button" class="p-btn" id="btnSemFoto">Remover foto</button>
+            </div>
+            <div class="galeria" id="galeria" hidden></div>
+          </div>
+
+          <div>
+            <label class="campo"><span>Nome</span><input name="nome" required maxlength="60"></label>
+            <label class="campo"><span>Descrição</span><textarea name="desc" rows="3" maxlength="200" placeholder="Ingredientes e acompanhamentos"></textarea></label>
+            <div class="linha-campos">
+              <label class="campo"><span>Preço (R$)</span><input name="preco" inputmode="decimal" required placeholder="0,00"></label>
+              <label class="campo"><span>Categoria</span><select name="categoria"></select></label>
+            </div>
+            <fieldset class="campo opcoes">
+              <legend>Situação</legend>
+              <label><input type="radio" name="status" value="disponivel"> Disponível</label>
+              <label><input type="radio" name="status" value="esgotado"> Esgotado (aparece, mas não dá para pedir)</label>
+              <label><input type="radio" name="status" value="oculto"> Oculto (não aparece para o cliente)</label>
+            </fieldset>
+          </div>
+        </div>
+
+        <fieldset class="bloco">
+          <legend>Tamanhos</legend>
+          <p class="dica">Use quando o item tem tamanhos, como P, M e G. O cliente escolhe um e o preço vem do tamanho. Deixe vazio se o item tem preço único.</p>
+          <div class="adicionais-lista" id="listaTamanhos"></div>
+          <button type="button" class="p-btn" id="btnNovoTamanho">Adicionar tamanho</button>
+        </fieldset>
+
+        <fieldset class="bloco">
+          <legend>Grupos de opções</legend>
+          <p class="dica">Marque os grupos que aparecem para este item. Os grupos são editados em "Opções dos itens", no menu ao lado.</p>
+          <div class="grupos-item" id="gruposItem"></div>
+        </fieldset>
+
+        <fieldset class="bloco">
+          <legend>Adicionais só deste item</legend>
+          <p class="dica">Opções que só este item tem. O cliente marca as que quiser. Use preço 0 para opções grátis.</p>
+          <div class="adicionais-lista" id="listaAdicionais"></div>
+          <button type="button" class="p-btn" id="btnNovoAdicional">Adicionar opção</button>
+        </fieldset>
+
+        <fieldset class="bloco">
+          <legend>Dias em que aparece</legend>
+          <p class="dica">Deixe todos desmarcados para aparecer todos os dias. Use para o prato do dia.</p>
+          <div class="dias" id="diasItem"></div>
+        </fieldset>
+
+        <p class="erro" id="erroItem" role="alert" hidden></p>
+      </div>
+
+      <footer class="p-modal-rodape">
+        <button type="button" class="p-btn perigo" id="btnExcluirItem">Excluir item</button>
+        <span class="espaco"></span>
+        <button type="button" class="p-btn" data-fechar>Cancelar</button>
+        <button type="submit" class="p-btn principal">Salvar item</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Nome de categoria -->
+  <dialog class="p-modal pequeno" id="dlgCategoria" aria-labelledby="dlgCatTitulo">
+    <form id="formCategoria" novalidate>
+      <header class="p-modal-topo">
+        <h2 id="dlgCatTitulo">Nova categoria</h2>
+        <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+      </header>
+      <div class="p-modal-corpo">
+        <label class="campo"><span>Nome da categoria</span><input name="nome" required maxlength="40" placeholder="Ex.: Sobremesas"></label>
+        <fieldset class="campo opcoes">
+          <legend>Como aparece para o cliente</legend>
+          <label><input type="radio" name="estilo" value="destaque"> Destaque: fotos grandes, para os carros-chefe</label>
+          <label><input type="radio" name="estilo" value="lista"> Lista: foto pequena ao lado do nome</label>
+          <label><input type="radio" name="estilo" value="compacto"> Grade pequena: para bebidas e itens simples</label>
+        </fieldset>
+        <p class="erro" id="erroCategoria" role="alert" hidden></p>
+      </div>
+      <footer class="p-modal-rodape">
+        <span class="espaco"></span>
+        <button type="button" class="p-btn" data-fechar>Cancelar</button>
+        <button type="submit" class="p-btn principal">Salvar categoria</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Grupo de opções -->
+  <dialog class="p-modal" id="dlgGrupo" aria-labelledby="dlgGrupoTitulo">
+    <form id="formGrupo" novalidate>
+      <header class="p-modal-topo">
+        <h2 id="dlgGrupoTitulo">Grupo de opções</h2>
+        <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+      </header>
+      <div class="p-modal-corpo">
+        <div class="linha-campos">
+          <label class="campo"><span>Título para o cliente</span><input name="nome" required maxlength="50" placeholder="Ex.: Escolha seus molhos"></label>
+          <label class="campo"><span>Nome curto na comanda</span><input name="rotulo" required maxlength="20" placeholder="Ex.: Molho"></label>
+        </div>
+        <div class="linha-campos">
+          <label class="campo"><span>Mínimo de escolhas</span><input name="min" type="number" min="0" max="50" inputmode="numeric"></label>
+          <label class="campo"><span>Máximo de escolhas</span><input name="max" type="number" min="1" max="50" inputmode="numeric"></label>
+        </div>
+        <p class="dica" id="regraGrupo"></p>
+        <fieldset class="bloco">
+          <legend>Opções</legend>
+          <p class="dica">Preço 0 para opções sem custo.</p>
+          <div class="adicionais-lista" id="listaOpcoesGrupo"></div>
+          <button type="button" class="p-btn" id="btnNovaOpcaoGrupo">Adicionar opção</button>
+        </fieldset>
+        <p class="dica" id="usoGrupo"></p>
+        <p class="erro" id="erroGrupo" role="alert" hidden></p>
+      </div>
+      <footer class="p-modal-rodape">
+        <button type="button" class="p-btn perigo" id="btnExcluirGrupo">Excluir grupo</button>
+        <span class="espaco"></span>
+        <button type="button" class="p-btn" data-fechar>Cancelar</button>
+        <button type="submit" class="p-btn principal">Salvar grupo</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Só esta área aparece no papel -->
+  <div id="areaImpressao" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
+          integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <!-- entrar.js confere o login e só então carrega o painel -->
+  <script src="js/painel/entrar.js"></script>
+</body>
+</html>
